@@ -65,6 +65,7 @@ async function searchCountry(query) {
     countries.sort((a, b) => b.population - a.population);
     showStatus(`Found <b>${countries.length}</b> result${countries.length > 1 ? "s" : ""} for “${query}”`);
     renderCountries();
+    animateCounts();
   } catch (e) {
     countries = [];
     showStatus(`No country found for “${query}”. Try another name.`, true);
@@ -86,12 +87,12 @@ function renderCountries() {
           <h3>${c.name.common} ${c.flag || ""}</h3>
           <div class="official">${c.name.official}</div>
           <ul class="facts">
-            <li><span>Capital</span><span>${capital}</span></li>
-            <li><span>Population</span><span>${fmt(c.population)}</span></li>
-            <li><span>Region</span><span>${c.region}${c.subregion ? " · " + c.subregion : ""}</span></li>
-            <li><span>Area</span><span>${c.area ? fmt(c.area) + " km²" : "—"}</span></li>
-            <li><span>Currency</span><span>${currency}</span></li>
-            <li><span>Languages</span><span>${lang}</span></li>
+            <li><span><em>🏛️</em>Capital</span><span>${capital}</span></li>
+            <li><span><em>👥</em>Population</span><span class="count" data-n="${c.population}">${fmt(c.population)}</span></li>
+            <li><span><em>🧭</em>Region</span><span>${c.region}${c.subregion ? " · " + c.subregion : ""}</span></li>
+            <li><span><em>📐</em>Area</span><span>${c.area ? fmt(c.area) + " km²" : "—"}</span></li>
+            <li><span><em>💰</em>Currency</span><span>${currency}</span></li>
+            <li><span><em>🗣️</em>Languages</span><span>${lang}</span></li>
           </ul>
           <button class="btn" data-i="${i}">More details · Weather</button>
         </div>
@@ -213,3 +214,28 @@ window.addEventListener("scroll", () => {
     setTimeout(tick, del ? 45 : 90);
   })();
 })();
+
+// Step 5: count-up numbers + 3D tilt
+function animateCounts() {
+  document.querySelectorAll(".count").forEach((el) => {
+    const end = +el.dataset.n, t0 = performance.now(), dur = 1100;
+    (function step(t) {
+      const p = Math.min((t - t0) / dur, 1), e = 1 - Math.pow(1 - p, 3);
+      el.textContent = fmt(Math.round(end * e));
+      if (p < 1) requestAnimationFrame(step);
+    })(t0);
+  });
+}
+if (matchMedia("(hover: hover)").matches) {
+  grid.addEventListener("mousemove", (e) => {
+    const card = e.target.closest(".card:not(.skeleton)");
+    if (!card) return;
+    const r = card.getBoundingClientRect();
+    const x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5;
+    card.style.transform = `perspective(900px) rotateY(${x * 7}deg) rotateX(${-y * 7}deg) translateY(-6px)`;
+  });
+  grid.addEventListener("mouseout", (e) => {
+    const card = e.target.closest(".card");
+    if (card && !card.contains(e.relatedTarget)) card.style.transform = "";
+  });
+}
