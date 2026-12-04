@@ -253,3 +253,17 @@ document.querySelectorAll(".reveal").forEach((el) => io.observe(el));
 const toTop = document.getElementById("toTop");
 window.addEventListener("scroll", () => toTop.classList.toggle("show", window.scrollY > 500), { passive: true });
 toTop.onclick = () => window.scrollTo({ top: 0, behavior: "smooth" });
+
+// Step 9: dark mode
+(function () {
+  const btn = document.getElementById("themeBtn");
+  const apply = (t) => { document.documentElement.dataset.theme = t; btn.textContent = t === "dark" ? "☀️" : "🌙"; };
+  let saved = null;
+  try { saved = localStorage.getItem("theme"); } catch (_) {}
+  apply(saved || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"));
+  btn.onclick = () => {
+    const t = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+    apply(t);
+    try { localStorage.setItem("theme", t); } catch (_) {}
+  };
+})();
