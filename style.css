@@ -158,3 +158,20 @@ main { margin-top: -40px; min-height: 300px; padding-bottom: 50px; }
 .facts li em { font-style: normal; display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 8px; background: #eef0ff; font-size: .85rem; }
 .card { transition: transform .15s ease-out, box-shadow .25s; transform-style: preserve-3d; will-change: transform; }
 .count { font-variant-numeric: tabular-nums; }
+
+/* ---- Step 6: weather modal ---- */
+.modal { opacity: 0; visibility: hidden; display: flex; transition: opacity .3s, visibility .3s; }
+.modal.open { opacity: 1; visibility: visible; }
+.modal-box { transform: translateY(30px) scale(.94); opacity: 0; transition: transform .45s cubic-bezier(.2,1.2,.3,1), opacity .3s; animation: none; box-shadow: 0 30px 80px rgba(10,15,50,.45); }
+.modal.open .modal-box { transform: none; opacity: 1; }
+.modal-close { transition: transform .25s, background .2s, color .2s; }
+.modal-close:hover { transform: rotate(90deg); background: var(--primary); color: #fff; }
+.w-main { position: relative; overflow: hidden; transition: background .4s; }
+.w-main::after { content: ""; position: absolute; width: 220px; height: 220px; right: -60px; top: -80px; border-radius: 50%; background: rgba(255,255,255,.14); }
+.w-main .icon { animation: bob 3.2s ease-in-out infinite; filter: drop-shadow(0 8px 14px rgba(0,0,0,.25)); position: relative; z-index: 1; }
+@keyframes bob { 0%,100% { transform: translateY(0) rotate(-3deg); } 50% { transform: translateY(-10px) rotate(3deg); } }
+.w-main.sunny { background: linear-gradient(135deg, #f59e0b, #f97316); }
+.w-main.cloudy { background: linear-gradient(135deg, #64748b, #94a3b8); }
+.w-main.fog { background: linear-gradient(135deg, #78839a, #b4bccb); }
+.w-main.rain { background: linear-gradient(135deg, #2563eb, #0ea5e9); }
+.w-main.storm { background: linear-gradient(135deg, #312e81, #6d28d9); }

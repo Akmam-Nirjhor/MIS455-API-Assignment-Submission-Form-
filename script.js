@@ -25,6 +25,7 @@ const WMO = {
   80: ["🌦️", "Rain showers"], 81: ["🌧️", "Heavy showers"], 82: ["⛈️", "Violent showers"],
   95: ["⛈️", "Thunderstorm"], 96: ["⛈️", "Thunderstorm + hail"], 99: ["⛈️", "Severe thunderstorm"],
 };
+const theme = (c) => c === 0 || c === 1 ? "sunny" : c <= 3 ? "cloudy" : c <= 48 ? "fog" : c <= 82 ? "rain" : c >= 95 ? "storm" : "cloudy";
 const wmo = (c) => WMO[c] || ["🌡️", "Unknown"];
 const fmt = (n) => Number(n).toLocaleString("en-US");
 
@@ -106,6 +107,7 @@ async function openWeather(i) {
   let [lat, lon] = c.latlng || [];
 
   modal.classList.add("open");
+  document.body.style.overflow = "hidden";
   modalBody.innerHTML = `<div class="status"><div class="spinner"></div>Loading weather for ${capital}…</div>`;
 
   try {
@@ -144,7 +146,7 @@ async function openWeather(i) {
         <img src="${c.flags.svg}" alt="" />
         <div><h2>${capital}, ${c.name.common}</h2><p>Current weather · local time zone ${w.timezone_abbreviation}</p></div>
       </div>
-      <div class="w-main">
+      <div class="w-main ${theme(cur.weather_code)}">
         <div><div class="temp">${Math.round(cur.temperature_2m)}°C</div><div class="desc">${desc} · feels like ${Math.round(cur.apparent_temperature)}°C</div></div>
         <div class="icon">${icon}</div>
       </div>
@@ -180,9 +182,10 @@ document.querySelectorAll("[data-q]").forEach((el) =>
     if (el.closest(".nav-links")) window.scrollTo({ top: 0, behavior: "smooth" });
   })
 );
-document.getElementById("modalClose").onclick = () => modal.classList.remove("open");
-modal.addEventListener("click", (e) => { if (e.target === modal) modal.classList.remove("open"); });
-document.addEventListener("keydown", (e) => { if (e.key === "Escape") modal.classList.remove("open"); });
+const closeModal = () => { modal.classList.remove("open"); document.body.style.overflow = ""; };
+document.getElementById("modalClose").onclick = closeModal;
+modal.addEventListener("click", (e) => { if (e.target === modal) closeModal(); });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeModal(); });
 document.getElementById("burger").onclick = () => document.getElementById("navLinks").classList.toggle("open");
 document.querySelectorAll(".nav-links a").forEach((a) => a.addEventListener("click", () => document.getElementById("navLinks").classList.remove("open")));
 
