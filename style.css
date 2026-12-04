@@ -25,7 +25,7 @@ a { color: var(--primary); text-decoration: none; }
 .burger { display: none; background: none; border: 0; font-size: 1.6rem; cursor: pointer; }
 
 /* Hero */
-.hero { background: linear-gradient(135deg, #4f46e5 0%, #06b6d4 100%); color: #fff; text-align: center; padding: 70px 0 90px; }
+.hero { position: relative; overflow: hidden; background: linear-gradient(120deg, #4f46e5, #2563eb, #06b6d4, #7c3aed); background-size: 300% 300%; animation: flow 14s ease infinite; color: #fff; text-align: center; padding: 70px 0 90px; }
 .hero h1 { font-size: clamp(1.8rem, 4vw, 3rem); font-weight: 800; margin-bottom: 10px; }
 .hero p { opacity: .9; margin-bottom: 28px; }
 .search { display: flex; max-width: 560px; margin: 0 auto; background: #fff; border-radius: 50px; padding: 6px; box-shadow: 0 15px 40px rgba(0,0,0,.2); }
@@ -101,3 +101,16 @@ main { margin-top: -40px; min-height: 300px; padding-bottom: 50px; }
   .nav-links a { padding: 14px 4%; }
   .footer-inner { grid-template-columns: 1fr; }
 }
+
+/* ---- Step 1: animated hero ---- */
+@keyframes flow { 0%,100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
+.hero-in { position: relative; z-index: 2; }
+.blob { position: absolute; border-radius: 50%; filter: blur(50px); opacity: .45; z-index: 1; animation: float 9s ease-in-out infinite; }
+.b1 { width: 320px; height: 320px; background: #a78bfa; top: -90px; left: -60px; }
+.b2 { width: 260px; height: 260px; background: #22d3ee; bottom: -80px; right: 8%; animation-delay: -3s; }
+.b3 { width: 180px; height: 180px; background: #f0abfc; top: 30%; right: -40px; animation-delay: -6s; }
+@keyframes float { 0%,100% { transform: translate(0,0) scale(1); } 50% { transform: translate(30px,-26px) scale(1.12); } }
+.hero h1 { animation: rise .8s ease both; letter-spacing: -.02em; }
+.hero p { animation: rise .8s .15s ease both; }
+.search { animation: rise .8s .3s ease both; }
+.chips { animation: rise .8s .45s ease both; }
