@@ -114,3 +114,15 @@ main { margin-top: -40px; min-height: 300px; padding-bottom: 50px; }
 .hero p { animation: rise .8s .15s ease both; }
 .search { animation: rise .8s .3s ease both; }
 .chips { animation: rise .8s .45s ease both; }
+
+/* ---- Step 2: navbar ---- */
+.navbar { transition: box-shadow .3s, background .3s, height .3s; }
+.navbar.scrolled { box-shadow: 0 6px 24px rgba(31,41,100,.12); background: rgba(255,255,255,.95); }
+.nav-links a { position: relative; padding: 6px 0; }
+.nav-links a::after { content: ""; position: absolute; left: 0; bottom: 0; height: 2px; width: 100%; background: linear-gradient(90deg, var(--primary), var(--primary-2)); transform: scaleX(0); transform-origin: right; transition: transform .3s; }
+.nav-links a:hover::after, .nav-links a.active::after { transform: scaleX(1); transform-origin: left; }
+.nav-links a.active { color: var(--primary); }
+.logo { display: inline-flex; align-items: center; gap: 6px; }
+.logo .globe { display: inline-block; transition: transform .8s cubic-bezier(.4,0,.2,1); }
+.logo:hover .globe { transform: rotate(360deg); }
+.logo span.g2 { background: linear-gradient(90deg, var(--primary), var(--primary-2)); -webkit-background-clip: text; background-clip: text; color: transparent; }

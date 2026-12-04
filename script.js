@@ -183,3 +183,14 @@ document.querySelectorAll(".nav-links a").forEach((a) => a.addEventListener("cli
 
 // Initial load
 searchCountry("bangladesh");
+
+// Step 2: navbar scroll state + active link
+const navbar = document.querySelector(".navbar");
+const sections = ["results", "about", "footer"].map((id) => document.getElementById(id));
+const navAs = document.querySelectorAll(".nav-links a");
+window.addEventListener("scroll", () => {
+  navbar.classList.toggle("scrolled", window.scrollY > 10);
+  let idx = 0;
+  sections.forEach((s, i) => { if (s && s.getBoundingClientRect().top < window.innerHeight * 0.45) idx = i + 1; });
+  navAs.forEach((a, i) => a.classList.toggle("active", i === idx));
+}, { passive: true });
