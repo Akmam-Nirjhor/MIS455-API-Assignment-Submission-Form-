@@ -57,6 +57,7 @@ async function searchCountry(query) {
   if (!query) return;
   grid.innerHTML = "";
   showStatus('<div class="spinner"></div>Searching…');
+  grid.innerHTML = Array.from({ length: 3 }, () => '<div class="card skeleton"><div class="flag"></div><div class="card-body"><i></i><i></i><i></i><i></i></div></div>').join("");
   try {
     const res = await fetch(COUNTRY_API + encodeURIComponent(query));
     if (!res.ok) throw new Error("not-found");
@@ -77,7 +78,10 @@ function renderCountries() {
     const lang = c.languages ? Object.values(c.languages).slice(0, 3).join(", ") : "—";
     return `
       <article class="card" style="animation-delay:${i * 60}ms">
-        <img class="flag" src="${c.flags.svg || c.flags.png}" alt="Flag of ${c.name.common}" loading="lazy" />
+        <div class="flag-wrap">
+          <img class="flag" src="${c.flags.svg || c.flags.png}" alt="Flag of ${c.name.common}" loading="lazy" />
+          <span class="badge">${c.region}</span>
+        </div>
         <div class="card-body">
           <h3>${c.name.common} ${c.flag || ""}</h3>
           <div class="official">${c.name.official}</div>
