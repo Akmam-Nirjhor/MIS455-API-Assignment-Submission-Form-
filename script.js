@@ -194,3 +194,18 @@ window.addEventListener("scroll", () => {
   sections.forEach((s, i) => { if (s && s.getBoundingClientRect().top < window.innerHeight * 0.45) idx = i + 1; });
   navAs.forEach((a, i) => a.classList.toggle("active", i === idx));
 }, { passive: true });
+
+// Step 3: typing placeholder
+(function () {
+  const names = ["Japan", "Brazil", "Canada", "Egypt", "Germany", "Australia", "Bangladesh"];
+  let n = 0, ch = 0, del = false;
+  (function tick() {
+    if (document.activeElement !== input && !input.value) {
+      const w = names[n];
+      input.placeholder = "Try: " + w.slice(0, ch) + (ch % 2 ? "▏" : "");
+      if (!del && ++ch > w.length) { del = true; return setTimeout(tick, 1100); }
+      if (del && --ch < 0) { del = false; ch = 0; n = (n + 1) % names.length; }
+    }
+    setTimeout(tick, del ? 45 : 90);
+  })();
+})();

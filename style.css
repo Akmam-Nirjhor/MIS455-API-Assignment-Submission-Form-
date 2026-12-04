@@ -126,3 +126,14 @@ main { margin-top: -40px; min-height: 300px; padding-bottom: 50px; }
 .logo .globe { display: inline-block; transition: transform .8s cubic-bezier(.4,0,.2,1); }
 .logo:hover .globe { transform: rotate(360deg); }
 .logo span.g2 { background: linear-gradient(90deg, var(--primary), var(--primary-2)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+
+/* ---- Step 3: search ---- */
+.search { transition: box-shadow .3s, transform .3s; }
+.search:focus-within { transform: translateY(-2px) scale(1.015); box-shadow: 0 0 0 4px rgba(255,255,255,.35), 0 20px 50px rgba(0,0,0,.28); }
+.search input::placeholder { color: #9aa1bd; }
+.search button { position: relative; overflow: hidden; }
+.search button::after { content: ""; position: absolute; inset: 0; background: linear-gradient(110deg, transparent 30%, rgba(255,255,255,.45) 50%, transparent 70%); transform: translateX(-120%); transition: transform .6s; }
+.search button:hover::after { transform: translateX(120%); }
+.chips button { backdrop-filter: blur(6px); transition: background .2s, transform .2s, box-shadow .2s; }
+.chips button:hover { transform: translateY(-3px); box-shadow: 0 8px 18px rgba(0,0,0,.18); }
+.chips button:active { transform: scale(.95); }
