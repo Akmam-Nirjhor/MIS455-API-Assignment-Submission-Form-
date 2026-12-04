@@ -186,3 +186,17 @@ main { margin-top: -40px; min-height: 300px; padding-bottom: 50px; }
 .range { position: relative; width: 6px; height: 44px; border-radius: 6px; background: var(--bg); margin-top: 6px; overflow: hidden; }
 .range i { position: absolute; left: 0; right: 0; border-radius: 6px; background: linear-gradient(180deg, #f97316, #06b6d4); }
 .w-main .temp { animation: pop .6s .1s both; }
+
+/* ---- Step 8: reveal, features, to-top ---- */
+.reveal { opacity: 0; transform: translateY(30px); transition: opacity .8s, transform .8s cubic-bezier(.2,.7,.2,1); }
+.reveal.in { opacity: 1; transform: none; }
+.about { max-width: 900px; }
+.features { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 18px; margin-top: 30px; text-align: left; }
+.feat { background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 22px; box-shadow: var(--shadow); transition: transform .25s, box-shadow .25s; }
+.feat:hover { transform: translateY(-6px); box-shadow: 0 18px 40px rgba(31,41,100,.14); }
+.feat b { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 14px; background: linear-gradient(135deg, #e0e7ff, #cffafe); font-size: 1.4rem; margin-bottom: 12px; }
+.feat h3 { font-size: 1.05rem; margin-bottom: 4px; }
+.feat p { font-size: .9rem; }
+.to-top { position: fixed; right: 22px; bottom: 22px; width: 46px; height: 46px; border: 0; border-radius: 50%; cursor: pointer; font-size: 1.2rem; color: #fff; background: linear-gradient(135deg, var(--primary), var(--primary-2)); box-shadow: 0 10px 24px rgba(79,70,229,.4); opacity: 0; transform: translateY(20px); pointer-events: none; transition: opacity .3s, transform .3s; z-index: 60; }
+.to-top.show { opacity: 1; transform: none; pointer-events: auto; }
+.to-top:hover { transform: translateY(-4px); }

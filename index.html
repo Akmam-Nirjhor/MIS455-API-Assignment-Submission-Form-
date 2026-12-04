@@ -51,13 +51,18 @@
   </main>
 
   <!-- ABOUT -->
-  <section class="about container" id="about">
+  <section class="about container reveal" id="about">
     <h2>About this project</h2>
     <p>
       Country data comes from <a href="https://countries.dev" target="_blank" rel="noopener">countries.dev</a>
       and live weather from <a href="https://open-meteo.com" target="_blank" rel="noopener">Open-Meteo</a>
       (free, no API key needed). Weather is shown for each country's capital city.
     </p>
+    <div class="features">
+      <div class="feat"><b>🔎</b><h3>Instant search</h3><p>Type any country name, even a partial one.</p></div>
+      <div class="feat"><b>🌦️</b><h3>Live weather</h3><p>Current conditions and a 5-day forecast.</p></div>
+      <div class="feat"><b>📊</b><h3>Rich data</h3><p>Population, area, currency, languages and more.</p></div>
+    </div>
   </section>
 
   <!-- MODAL -->
@@ -69,7 +74,7 @@
   </div>
 
   <!-- FOOTER -->
-  <footer class="footer" id="footer">
+  <footer class="footer reveal" id="footer">
     <div class="container footer-inner">
       <div>
         <div class="logo">🌍 Globe<span>Scope</span></div>
@@ -89,6 +94,7 @@
     <div class="copy">© <span id="year"></span> GlobeScope. Built with HTML, CSS &amp; JavaScript.</div>
   </footer>
 
+  <button class="to-top" id="toTop" aria-label="Back to top">↑</button>
   <script src="script.js"></script>
 </body>
 </html>

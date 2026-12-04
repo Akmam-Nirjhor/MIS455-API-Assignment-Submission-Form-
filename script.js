@@ -246,3 +246,10 @@ if (matchMedia("(hover: hover)").matches) {
     if (card && !card.contains(e.relatedTarget)) card.style.transform = "";
   });
 }
+
+// Step 8: scroll reveal + back to top
+const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { threshold: 0.15 });
+document.querySelectorAll(".reveal").forEach((el) => io.observe(el));
+const toTop = document.getElementById("toTop");
+window.addEventListener("scroll", () => toTop.classList.toggle("show", window.scrollY > 500), { passive: true });
+toTop.onclick = () => window.scrollTo({ top: 0, behavior: "smooth" });
