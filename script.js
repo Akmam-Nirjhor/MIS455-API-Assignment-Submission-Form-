@@ -131,13 +131,16 @@ async function openWeather(i) {
     const [icon, desc] = wmo(cur.weather_code);
     const time = (iso) => iso.split("T")[1];
 
+    const lo = Math.min(...d.temperature_2m_min), hi = Math.max(...d.temperature_2m_max), span = Math.max(hi - lo, 1);
     const days = d.time.slice(1).map((t, k) => {
       const dt = new Date(t + "T00:00");
-      return `<div class="day">
+      const a = ((d.temperature_2m_min[k + 1] - lo) / span) * 100, b = ((d.temperature_2m_max[k + 1] - lo) / span) * 100;
+      return `<div class="day" style="--d:${k * 80}ms">
         <div>${dt.toLocaleDateString("en-US", { weekday: "short" })}</div>
         <div class="e">${wmo(d.weather_code[k + 1])[0]}</div>
         <div class="hi">${Math.round(d.temperature_2m_max[k + 1])}°</div>
         <div class="lo">${Math.round(d.temperature_2m_min[k + 1])}°</div>
+        <div class="range"><i style="bottom:${a}%;height:${Math.max(b - a, 8)}%"></i></div>
       </div>`;
     }).join("");
 
@@ -151,17 +154,18 @@ async function openWeather(i) {
         <div class="icon">${icon}</div>
       </div>
       <div class="w-stats">
-        <div class="stat"><small>💧 Humidity</small><b>${cur.relative_humidity_2m}%</b></div>
-        <div class="stat"><small>💨 Wind</small><b>${cur.wind_speed_10m} km/h</b></div>
-        <div class="stat"><small>🧭 Pressure</small><b>${Math.round(cur.surface_pressure)} hPa</b></div>
-        <div class="stat"><small>🌧️ Precipitation</small><b>${cur.precipitation} mm</b></div>
-        <div class="stat"><small>🌅 Sunrise</small><b>${time(d.sunrise[0])}</b></div>
-        <div class="stat"><small>🌇 Sunset</small><b>${time(d.sunset[0])}</b></div>
-        <div class="stat"><small>🕶️ UV index (max)</small><b>${d.uv_index_max[0]}</b></div>
-        <div class="stat"><small>🌡️ Today H / L</small><b>${Math.round(d.temperature_2m_max[0])}° / ${Math.round(d.temperature_2m_min[0])}°</b></div>
+        <div class="stat" style="--d:${0}ms"><small>💧 Humidity</small><b>${cur.relative_humidity_2m}%</b></div>
+        <div class="stat" style="--d:${0}ms"><small>💨 Wind</small><b>${cur.wind_speed_10m} km/h</b></div>
+        <div class="stat" style="--d:${0}ms"><small>🧭 Pressure</small><b>${Math.round(cur.surface_pressure)} hPa</b></div>
+        <div class="stat" style="--d:${0}ms"><small>🌧️ Precipitation</small><b>${cur.precipitation} mm</b></div>
+        <div class="stat" style="--d:${0}ms"><small>🌅 Sunrise</small><b>${time(d.sunrise[0])}</b></div>
+        <div class="stat" style="--d:${0}ms"><small>🌇 Sunset</small><b>${time(d.sunset[0])}</b></div>
+        <div class="stat" style="--d:${0}ms"><small>🕶️ UV index (max)</small><b>${d.uv_index_max[0]}</b></div>
+        <div class="stat" style="--d:${0}ms"><small>🌡️ Today H / L</small><b>${Math.round(d.temperature_2m_max[0])}° / ${Math.round(d.temperature_2m_min[0])}°</b></div>
       </div>
       <h4>5-day forecast</h4>
       <div class="forecast">${days}</div>`;
+    modalBody.querySelectorAll(".stat").forEach((el, i) => el.style.setProperty("--d", i * 50 + "ms"));
   } catch (e) {
     modalBody.innerHTML = `<div class="status error">Could not load weather data. Please try again.</div>`;
   }
