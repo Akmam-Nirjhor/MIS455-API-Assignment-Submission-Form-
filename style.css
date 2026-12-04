@@ -219,3 +219,37 @@ body { transition: background .4s, color .4s; }
 [data-theme="dark"] a { color: #8b93ff; }
 [data-theme="dark"] .modal-close { color: var(--text); }
 [data-theme="dark"] .footer { background: #080c1c; }
+
+/* ---- Step 10: final polish ---- */
+:focus-visible { outline: 3px solid #a5b4fc; outline-offset: 2px; border-radius: 8px; }
+.search input:focus-visible { outline: none; }
+::selection { background: var(--primary); color: #fff; }
+::-webkit-scrollbar { width: 11px; }
+::-webkit-scrollbar-thumb { background: linear-gradient(var(--primary), var(--primary-2)); border-radius: 10px; border: 3px solid var(--bg); }
+.status { animation: rise .4s ease both; }
+.status.error { background: rgba(220,38,38,.07); border: 1px dashed rgba(220,38,38,.4); border-radius: 16px; max-width: 520px; margin: 30px auto; padding: 26px; }
+.status.error small { color: var(--muted); font-weight: 400; }
+.empty { font-size: 2.6rem; animation: bob 3s ease-in-out infinite; }
+.btn { position: relative; overflow: hidden; box-shadow: 0 8px 18px rgba(79,70,229,.25); }
+.btn::after { content: ""; position: absolute; inset: 0; background: linear-gradient(110deg, transparent 30%, rgba(255,255,255,.35) 50%, transparent 70%); transform: translateX(-120%); transition: transform .6s; }
+.btn:hover::after { transform: translateX(120%); }
+.btn:active { transform: scale(.98); }
+.footer { position: relative; }
+.footer::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: linear-gradient(90deg, var(--primary), var(--primary-2), #a78bfa, var(--primary)); background-size: 300% 100%; animation: flow 8s linear infinite; }
+.footer a { transition: color .2s, transform .2s; }
+.footer a:hover { transform: translateX(4px); }
+.hero h1 { text-shadow: 0 4px 24px rgba(0,0,0,.18); }
+@media (max-width: 700px) {
+  .hero { padding: 50px 0 80px; }
+  .search { flex-direction: row; }
+  .search button { padding: 12px 20px; }
+  .theme { margin-left: auto; }
+  .nav-links { margin-left: 0; }
+  .to-top { right: 14px; bottom: 14px; }
+  .w-main .temp { font-size: 2.4rem; }
+  .w-main .icon { font-size: 3rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+  .reveal, .stat, .day { opacity: 1; transform: none; }
+}

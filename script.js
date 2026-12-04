@@ -69,7 +69,7 @@ async function searchCountry(query) {
     animateCounts();
   } catch (e) {
     countries = [];
-    showStatus(`No country found for “${query}”. Try another name.`, true);
+    showStatus(`<div class="empty">🧭</div>No country found for “${query}”.<br><small>Check the spelling or try another name.</small>`, true);
   }
 }
 
@@ -107,6 +107,7 @@ async function openWeather(i) {
   let [lat, lon] = c.latlng || [];
 
   modal.classList.add("open");
+  document.getElementById("modalClose").focus();
   document.body.style.overflow = "hidden";
   modalBody.innerHTML = `<div class="status"><div class="spinner"></div>Loading weather for ${capital}…</div>`;
 
