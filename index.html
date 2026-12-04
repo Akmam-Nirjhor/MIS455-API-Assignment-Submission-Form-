@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GlobeScope – Country Explorer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- NAVBAR -->
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="#" class="logo">🌍 Globe<span>Scope</span></a>
+      <nav class="nav-links" id="navLinks">
+        <a href="#" data-q="bangladesh">Home</a>
+        <a href="#results">Explore</a>
+        <a href="#about">About</a>
+        <a href="#footer">Contact</a>
+      </nav>
+      <button class="burger" id="burger" aria-label="Menu">☰</button>
+    </div>
+  </header>
+
+  <!-- HERO / SEARCH -->
+  <section class="hero">
+    <div class="container">
+      <h1>Discover any country in the world</h1>
+      <p>Search a country to see its flag, population, capital, currency and live weather.</p>
+      <form class="search" id="searchForm">
+        <input type="text" id="searchInput" placeholder="Try: Japan, Brazil, Canada…" autocomplete="off" required />
+        <button type="submit">Search</button>
+      </form>
+      <div class="chips" id="chips">
+        <button data-q="bangladesh">Bangladesh</button>
+        <button data-q="japan">Japan</button>
+        <button data-q="brazil">Brazil</button>
+        <button data-q="canada">Canada</button>
+        <button data-q="egypt">Egypt</button>
+        <button data-q="australia">Australia</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- RESULTS -->
+  <main class="container" id="results">
+    <div class="status" id="status"></div>
+    <div class="grid" id="grid"></div>
+  </main>
+
+  <!-- ABOUT -->
+  <section class="about container" id="about">
+    <h2>About this project</h2>
+    <p>
+      Country data comes from <a href="https://countries.dev" target="_blank" rel="noopener">countries.dev</a>
+      and live weather from <a href="https://open-meteo.com" target="_blank" rel="noopener">Open-Meteo</a>
+      (free, no API key needed). Weather is shown for each country's capital city.
+    </p>
+  </section>
+
+  <!-- MODAL -->
+  <div class="modal" id="modal" aria-hidden="true">
+    <div class="modal-box">
+      <button class="modal-close" id="modalClose" aria-label="Close">✕</button>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer class="footer" id="footer">
+    <div class="container footer-inner">
+      <div>
+        <div class="logo">🌍 Globe<span>Scope</span></div>
+        <p>Explore countries and weather around the world.</p>
+      </div>
+      <div>
+        <h4>Data sources</h4>
+        <a href="https://countries.dev" target="_blank" rel="noopener">countries.dev</a>
+        <a href="https://open-meteo.com" target="_blank" rel="noopener">Open-Meteo</a>
+      </div>
+      <div>
+        <h4>Links</h4>
+        <a href="#results">Explore</a>
+        <a href="#about">About</a>
+      </div>
+    </div>
+    <div class="copy">© <span id="year"></span> GlobeScope. Built with HTML, CSS &amp; JavaScript.</div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>

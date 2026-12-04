@@ -1,0 +1,185 @@
+// REST Countries (v3.1) was shut down and its replacement needs an API key,
+// so we use countries.dev: same data, free, no key, CORS-enabled.
+const COUNTRY_API = "https://countries.dev/name/";
+const GEO_API = "https://geocoding-api.open-meteo.com/v1/search";
+const WEATHER_API = "https://api.open-meteo.com/v1/forecast";
+
+const form = document.getElementById("searchForm");
+const input = document.getElementById("searchInput");
+const grid = document.getElementById("grid");
+const statusEl = document.getElementById("status");
+const modal = document.getElementById("modal");
+const modalBody = document.getElementById("modalBody");
+
+let countries = [];
+
+document.getElementById("year").textContent = new Date().getFullYear();
+
+// WMO weather codes -> [emoji, description]
+const WMO = {
+  0: ["☀️", "Clear sky"], 1: ["🌤️", "Mainly clear"], 2: ["⛅", "Partly cloudy"], 3: ["☁️", "Overcast"],
+  45: ["🌫️", "Fog"], 48: ["🌫️", "Rime fog"],
+  51: ["🌦️", "Light drizzle"], 53: ["🌦️", "Drizzle"], 55: ["🌧️", "Heavy drizzle"],
+  61: ["🌧️", "Light rain"], 63: ["🌧️", "Rain"], 65: ["🌧️", "Heavy rain"],
+  71: ["🌨️", "Light snow"], 73: ["🌨️", "Snow"], 75: ["❄️", "Heavy snow"],
+  80: ["🌦️", "Rain showers"], 81: ["🌧️", "Heavy showers"], 82: ["⛈️", "Violent showers"],
+  95: ["⛈️", "Thunderstorm"], 96: ["⛈️", "Thunderstorm + hail"], 99: ["⛈️", "Severe thunderstorm"],
+};
+const wmo = (c) => WMO[c] || ["🌡️", "Unknown"];
+const fmt = (n) => Number(n).toLocaleString("en-US");
+
+function showStatus(html, isError = false) {
+  statusEl.className = "status" + (isError ? " error" : "");
+  statusEl.innerHTML = html;
+}
+
+// Map countries.dev fields to the shape the UI uses
+function normalize(c) {
+  const official = c.name;
+  const common = (c.altSpellings && c.altSpellings.find(a => a.length > 3)) || c.name;
+  return {
+    name: { common: c.name.length > 28 && common !== c.name ? common : c.name, official },
+    flag: c.flag,
+    flags: c.flags || {},
+    capital: c.capital ? [c.capital] : null,
+    population: c.population || 0,
+    region: c.region || "—",
+    subregion: c.subregion,
+    area: c.area,
+    currencies: c.currencies ? Object.fromEntries(c.currencies.map(x => [x.code, x])) : null,
+    languages: c.languages ? Object.fromEntries(c.languages.map(x => [x.iso639_2 || x.name, x.name])) : null,
+    latlng: c.latlng,
+  };
+}
+
+async function searchCountry(query) {
+  query = query.trim();
+  if (!query) return;
+  grid.innerHTML = "";
+  showStatus('<div class="spinner"></div>Searching…');
+  try {
+    const res = await fetch(COUNTRY_API + encodeURIComponent(query));
+    if (!res.ok) throw new Error("not-found");
+    countries = (await res.json()).map(normalize);
+    countries.sort((a, b) => b.population - a.population);
+    showStatus(`Found <b>${countries.length}</b> result${countries.length > 1 ? "s" : ""} for “${query}”`);
+    renderCountries();
+  } catch (e) {
+    countries = [];
+    showStatus(`No country found for “${query}”. Try another name.`, true);
+  }
+}
+
+function renderCountries() {
+  grid.innerHTML = countries.map((c, i) => {
+    const capital = c.capital ? c.capital.join(", ") : "—";
+    const currency = c.currencies ? Object.values(c.currencies).map(x => x.name).join(", ") : "—";
+    const lang = c.languages ? Object.values(c.languages).slice(0, 3).join(", ") : "—";
+    return `
+      <article class="card" style="animation-delay:${i * 60}ms">
+        <img class="flag" src="${c.flags.svg || c.flags.png}" alt="Flag of ${c.name.common}" loading="lazy" />
+        <div class="card-body">
+          <h3>${c.name.common} ${c.flag || ""}</h3>
+          <div class="official">${c.name.official}</div>
+          <ul class="facts">
+            <li><span>Capital</span><span>${capital}</span></li>
+            <li><span>Population</span><span>${fmt(c.population)}</span></li>
+            <li><span>Region</span><span>${c.region}${c.subregion ? " · " + c.subregion : ""}</span></li>
+            <li><span>Area</span><span>${c.area ? fmt(c.area) + " km²" : "—"}</span></li>
+            <li><span>Currency</span><span>${currency}</span></li>
+            <li><span>Languages</span><span>${lang}</span></li>
+          </ul>
+          <button class="btn" data-i="${i}">More details · Weather</button>
+        </div>
+      </article>`;
+  }).join("");
+}
+
+async function openWeather(i) {
+  const c = countries[i];
+  const capital = c.capital ? c.capital[0] : c.name.common;
+  let [lat, lon] = c.latlng || [];
+
+  modal.classList.add("open");
+  modalBody.innerHTML = `<div class="status"><div class="spinner"></div>Loading weather for ${capital}…</div>`;
+
+  try {
+    // Prefer the capital city's coordinates, fall back to the country centre
+    if (c.capital) {
+      try {
+        const g = await (await fetch(`${GEO_API}?name=${encodeURIComponent(capital)}&count=5`)).json();
+        const hit = (g.results || []).find(r => r.feature_code === "PPLC") || (g.results || [])[0];
+        if (hit) { lat = hit.latitude; lon = hit.longitude; }
+      } catch (_) {}
+    }
+    if (lat == null) throw new Error();
+    const url = `${WEATHER_API}?latitude=${lat}&longitude=${lon}` +
+      `&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m,surface_pressure,precipitation` +
+      `&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,uv_index_max` +
+      `&timezone=auto&forecast_days=6`;
+    const res = await fetch(url);
+    if (!res.ok) throw new Error();
+    const w = await res.json();
+    const cur = w.current, d = w.daily;
+    const [icon, desc] = wmo(cur.weather_code);
+    const time = (iso) => iso.split("T")[1];
+
+    const days = d.time.slice(1).map((t, k) => {
+      const dt = new Date(t + "T00:00");
+      return `<div class="day">
+        <div>${dt.toLocaleDateString("en-US", { weekday: "short" })}</div>
+        <div class="e">${wmo(d.weather_code[k + 1])[0]}</div>
+        <div class="hi">${Math.round(d.temperature_2m_max[k + 1])}°</div>
+        <div class="lo">${Math.round(d.temperature_2m_min[k + 1])}°</div>
+      </div>`;
+    }).join("");
+
+    modalBody.innerHTML = `
+      <div class="w-head">
+        <img src="${c.flags.svg}" alt="" />
+        <div><h2>${capital}, ${c.name.common}</h2><p>Current weather · local time zone ${w.timezone_abbreviation}</p></div>
+      </div>
+      <div class="w-main">
+        <div><div class="temp">${Math.round(cur.temperature_2m)}°C</div><div class="desc">${desc} · feels like ${Math.round(cur.apparent_temperature)}°C</div></div>
+        <div class="icon">${icon}</div>
+      </div>
+      <div class="w-stats">
+        <div class="stat"><small>💧 Humidity</small><b>${cur.relative_humidity_2m}%</b></div>
+        <div class="stat"><small>💨 Wind</small><b>${cur.wind_speed_10m} km/h</b></div>
+        <div class="stat"><small>🧭 Pressure</small><b>${Math.round(cur.surface_pressure)} hPa</b></div>
+        <div class="stat"><small>🌧️ Precipitation</small><b>${cur.precipitation} mm</b></div>
+        <div class="stat"><small>🌅 Sunrise</small><b>${time(d.sunrise[0])}</b></div>
+        <div class="stat"><small>🌇 Sunset</small><b>${time(d.sunset[0])}</b></div>
+        <div class="stat"><small>🕶️ UV index (max)</small><b>${d.uv_index_max[0]}</b></div>
+        <div class="stat"><small>🌡️ Today H / L</small><b>${Math.round(d.temperature_2m_max[0])}° / ${Math.round(d.temperature_2m_min[0])}°</b></div>
+      </div>
+      <h4>5-day forecast</h4>
+      <div class="forecast">${days}</div>`;
+  } catch (e) {
+    modalBody.innerHTML = `<div class="status error">Could not load weather data. Please try again.</div>`;
+  }
+}
+
+// Events
+form.addEventListener("submit", (e) => { e.preventDefault(); searchCountry(input.value); });
+grid.addEventListener("click", (e) => {
+  const btn = e.target.closest(".btn");
+  if (btn) openWeather(+btn.dataset.i);
+});
+document.querySelectorAll("[data-q]").forEach((el) =>
+  el.addEventListener("click", (e) => {
+    e.preventDefault();
+    input.value = el.dataset.q;
+    searchCountry(el.dataset.q);
+    document.getElementById("navLinks").classList.remove("open");
+    if (el.closest(".nav-links")) window.scrollTo({ top: 0, behavior: "smooth" });
+  })
+);
+document.getElementById("modalClose").onclick = () => modal.classList.remove("open");
+modal.addEventListener("click", (e) => { if (e.target === modal) modal.classList.remove("open"); });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") modal.classList.remove("open"); });
+document.getElementById("burger").onclick = () => document.getElementById("navLinks").classList.toggle("open");
+document.querySelectorAll(".nav-links a").forEach((a) => a.addEventListener("click", () => document.getElementById("navLinks").classList.remove("open")));
+
+// Initial load
+searchCountry("bangladesh");
